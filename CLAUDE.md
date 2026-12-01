@@ -21,6 +21,8 @@ mvn test
 
 # Docker build (WAR is downloaded from the GitHub release of that version)
 docker build --build-arg VERSION=1.0.2 -t phelger/smpqwa .
+# Build and push the images (amd64 + arm64; "-arm64" image only for backwards compatibility)
+cd docker && ./build-all.sh [version]
 ```
 
 ## Architecture

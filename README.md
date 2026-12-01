@@ -12,7 +12,9 @@ This is the API subset parts from https://peppol.helger.com for standalone usage
 
 This project is part of my Peppol solution stack. See https://github.com/phax/peppol for other components and libraries in that area.
 
-A prebuild Docker image is available on Docker Hub as `phelger/smpqwa:latest` (for `linux/amd64`) and `phelger/smpqwa-arm64:latest` (for `linux/arm64`).
+A prebuild Docker image is available on Docker Hub as `phelger/smpqwa:latest` (for `linux/amd64` and `linux/arm64`).
+The image `phelger/smpqwa-arm64:latest` (for `linux/arm64` only) is still built for backwards compatibility only - use `phelger/smpqwa` instead (up to v1.0.2, `phelger/smpqwa` was for `linux/amd64` only).
+The images are built and pushed with `docker/build-all.sh [version]`.
 
 ## Supported query APIs
 
@@ -85,9 +87,11 @@ docker push phelger/smpqwa
 
 v1.0.3 - work in progress
 * **Security: the Docker image disables the HotSpot Base64 intrinsic (`-XX:-UseBASE64Intrinsics`) as mitigation for CVE-2026-114938 ("Java2Shell").**
-* The `Dockerfile` now takes the WAR file from the GitHub release page instead of the local `target` folder, so that Docker builds are deterministic. The version to package is passed via `--build-arg VERSION=x.y.z` and is required; `build-and-deploy-docker.sh [version]` passes it.
+* The `Dockerfile` now takes the WAR file from the GitHub release page instead of the local `target` folder, so that Docker builds are deterministic. The version to package is passed via `--build-arg VERSION=x.y.z` and is required; `docker/build-all.sh [version]` passes it.
 * The Docker image sets `-XX:InitialRAMPercentage=10 -XX:MinRAMPercentage=50 -XX:MaxRAMPercentage=80` and no longer contains the default Tomcat web applications of `webapps.dist`
 * The Docker image has a `HEALTHCHECK` based on `/ping` and carries the OCI labels (`org.opencontainers.image.*`)
+* The default image `phelger/smpqwa` is now built for linux/amd64 and linux/arm64. `phelger/smpqwa-arm64` is still built for backwards compatibility only - use `phelger/smpqwa` instead
+* Moved the build script `build-and-deploy-docker.sh` to `docker/build-all.sh`
 
 v1.0.2 - 2026-10-22
 * **Security: the Docker image now blocks the 16 compromised eMudhra intermediate CA certificates.**
