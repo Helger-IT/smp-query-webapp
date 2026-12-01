@@ -70,6 +70,8 @@ Running the Docker image (deployed to Docker Hub):
 docker run -d --name smpqwa -p 8080:8080 phelger/smpqwa
 ```
 
+The image contains a Docker `HEALTHCHECK` based on `/ping`, so the container is reported as `healthy` as soon as the web application answers.
+
 ## Internal notes to myself
 
 Deployment:
@@ -83,7 +85,9 @@ docker push phelger/smpqwa
 
 v1.0.3 - work in progress
 * **Security: the Docker image disables the HotSpot Base64 intrinsic (`-XX:-UseBASE64Intrinsics`) as mitigation for CVE-2026-114938 ("Java2Shell").**
-* The `Dockerfile` now takes the WAR file from the GitHub release page instead of the local `target` folder, so that Docker builds are deterministic. The version to package is passed via `--build-arg VERSION=x.y.z`.
+* The `Dockerfile` now takes the WAR file from the GitHub release page instead of the local `target` folder, so that Docker builds are deterministic. The version to package is passed via `--build-arg VERSION=x.y.z` and is required; `build-and-deploy-docker.sh [version]` passes it.
+* The Docker image sets `-XX:InitialRAMPercentage=10 -XX:MinRAMPercentage=50 -XX:MaxRAMPercentage=80` and no longer contains the default Tomcat web applications of `webapps.dist`
+* The Docker image has a `HEALTHCHECK` based on `/ping` and carries the OCI labels (`org.opencontainers.image.*`)
 
 v1.0.2 - 2026-10-22
 * **Security: the Docker image now blocks the 16 compromised eMudhra intermediate CA certificates.**

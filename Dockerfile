@@ -20,21 +20,29 @@
 FROM ubuntu:latest AS build
 
 # The released version to package - the WAR is taken from the GitHub release page
+# It is required: "${VERSION:?}" in the URL below fails the build if it is not set
 ARG VERSION
 
 # Install unzip
 RUN apt-get update \
-  && apt-get upgrade -y \
   && apt-get install -y unzip \
   && rm -rf /var/lib/apt/lists/*
 
-ADD https://github.com/Helger-IT/smp-query-webapp/releases/download/smp-query-webapp-${VERSION}/smp-query-webapp-${VERSION}.war ./phax.war
+ADD https://github.com/Helger-IT/smp-query-webapp/releases/download/smp-query-webapp-${VERSION:?}/smp-query-webapp-${VERSION}.war ./phax.war
 
 RUN unzip phax.war -d /phax
 
 # Part 2:
     
 FROM tomcat:10.1-jre25
+
+ARG VERSION
+LABEL maintainer="Philip Helger <philip@helger.com>"
+LABEL org.opencontainers.image.title="smp-query-webapp"
+LABEL org.opencontainers.image.description="Web application for arbitrary SMP and DNS queries with JSON results"
+LABEL org.opencontainers.image.url="https://github.com/Helger-IT/smp-query-webapp"
+LABEL org.opencontainers.image.licenses="Apache-2.0"
+LABEL org.opencontainers.image.version="${VERSION}"
 
 # Block the compromised eMudhra intermediate CA certificates (16 certificates, including the
 # ones cross-signed by Sectigo AAA), see https://github.com/phax/phoss-ap/issues/115
@@ -65,10 +73,27 @@ RUN BLOCKED="$JAVA_HOME/lib/security/blocked.certs" && \
 
 ENV CATALINA_OPTS="--enable-native-access=ALL-UNNAMED -Djava.security.egd=file:/dev/urandom"
 
+# MinRAMPercentage - for low memory containers (<250MB)
+# MaxRAMPercentage - for large memory containers (>250MB)
+# See: https://medium.com/pernod-ricard-tech/how-to-control-java-memory-in-tomcat-running-on-docker-cec267f858d4
+ENV CATALINA_OPTS="$CATALINA_OPTS -XX:InitialRAMPercentage=10 -XX:MinRAMPercentage=50 -XX:MaxRAMPercentage=80"
+
 # Disable the HotSpot Base64 intrinsic as mitigation for CVE-2026-114938 ("Java2Shell")
 ENV CATALINA_OPTS="$CATALINA_OPTS -XX:-UseBASE64Intrinsics"
 
+# Remove unused Tomcat web applications
+RUN rm -rf $CATALINA_HOME/webapps/manager \
+           $CATALINA_HOME/webapps/host-manager \
+           $CATALINA_HOME/webapps/docs \
+           $CATALINA_HOME/webapps/examples \
+           $CATALINA_HOME/webapps/ROOT \
+           $CATALINA_HOME/webapps.dist
+
 WORKDIR $CATALINA_HOME/webapps
-RUN rm -rf manager host-manager docs examples ROOT
 
 COPY --from=build /phax $CATALINA_HOME/webapps/ROOT
+
+# Report the container as healthy as soon as the web application answers "/ping".
+# The base image contains neither curl nor wget, so the request is made with bash only.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /ping HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
