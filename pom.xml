@@ -62,6 +62,8 @@
   </developers>
   
   <properties>
+    <java.version>21</java.version>
+  
     <m2e.jaxrs.activation>false</m2e.jaxrs.activation>
     <m2e.jpa.activation>false</m2e.jpa.activation>
     <m2e.jsf.activation>false</m2e.jsf.activation>
@@ -71,8 +73,6 @@
 
 
   <!-- Enable when using a SNAPSHOT version: -->
-  <!--
-  -->
   <repositories>
     <repository>
       <name>Central Portal Snapshots</name>
@@ -120,7 +120,7 @@
       <dependency>
         <groupId>com.helger.peppol.ui</groupId>
         <artifactId>peppol-shared-ui-bom</artifactId>
-        <version>0.11.4</version>
+        <version>0.12.0</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

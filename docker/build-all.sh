@@ -22,12 +22,12 @@
 # The Dockerfile downloads the released version from the GitHub release - a local build is never used.
 
 # Usage: build-all.sh [version]
-#   version  The released version to build - default: 1.0.2
+#   version  The released version to build - default: 2.0.0
 if [ $# -gt 1 ]; then
   echo "Usage: $0 [version]" >&2
   exit 2
 fi
-version=${1:-1.0.2}
+version=${1:-2.0.0}
 
 #echo Docker login
 #echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin

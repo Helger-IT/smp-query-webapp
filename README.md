@@ -85,12 +85,15 @@ docker push phelger/smpqwa
 
 ## News and Noteworthy
 
-v1.0.3 - work in progress
+v2.0.0 - 2026-12-14
+* Java 21 is now the minimum requirement
 * **Security: the Docker image disables the HotSpot Base64 intrinsic (`-XX:-UseBASE64Intrinsics`) as mitigation for CVE-2026-114938 ("Java2Shell").**
-* The `Dockerfile` now takes the WAR file from the GitHub release page instead of the local `target` folder, so that Docker builds are deterministic. The version to package is passed via `--build-arg VERSION=x.y.z` and is required; `docker/build-all.sh [version]` passes it.
+* The `Dockerfile` now takes the WAR file from the GitHub release page instead of the local `target` folder, so that Docker builds are deterministic.
+  The version to package is passed via `--build-arg VERSION=x.y.z` and is required; `docker/build-all.sh [version]` passes it.
 * The Docker image sets `-XX:InitialRAMPercentage=10 -XX:MinRAMPercentage=50 -XX:MaxRAMPercentage=80` and no longer contains the default Tomcat web applications of `webapps.dist`
 * The Docker image has a `HEALTHCHECK` based on `/ping` and carries the OCI labels (`org.opencontainers.image.*`)
-* The default image `phelger/smpqwa` is now built for linux/amd64 and linux/arm64. `phelger/smpqwa-arm64` is still built for backwards compatibility only - use `phelger/smpqwa` instead
+* The default image `phelger/smpqwa` is now built for linux/amd64 and linux/arm64.
+  `phelger/smpqwa-arm64` is still built for backwards compatibility only - use `phelger/smpqwa` instead
 * Moved the build script `build-and-deploy-docker.sh` to `docker/build-all.sh`
 
 v1.0.2 - 2026-10-22
@@ -118,7 +121,8 @@ v1.0.0 - 2026-09-03
 * Replace the SML ID `digitprod` with `peppolprod`
 
 2026-01-21
-* Added optional support for the Nemhandel SML configurations. Based on #4
+* Added optional support for the Nemhandel SML configurations.
+  Based on #4
 
 2025-11-17
 * Improved the error handling of the SMP query APIs based on #3 - returning 404 if not found

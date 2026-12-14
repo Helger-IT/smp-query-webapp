@@ -8,6 +8,8 @@ SMP Query WebApp — a Java/Maven web application providing REST APIs and an adm
 
 ## Build & Run Commands
 
+Requires Java 21 or later (`java.version` in `pom.xml`).
+
 ```bash
 # Build WAR file
 mvn clean install
@@ -62,7 +64,7 @@ All return JSON. Registered most-specific-first:
 - Embedded Jetty runner (`RunInJettySMPQWA`) for local integration testing on port 8080
 
 ## CI/CD
-GitHub Actions (`.github/workflows/maven.yml`): builds on push to main against Java 17, 21, 25. Java 17 build deploys SNAPSHOT to Sonatype.
+GitHub Actions (`.github/workflows/maven.yml`): builds on push to main against Java 21, 25. Java 21 build deploys SNAPSHOT to Sonatype.
 
 ## Configuration
 `src/main/resources/application.properties` — key settings include `webapp.datapath`, SMP client truststore config, and optional Nemhandel SML support (`nemhandel.support.enabled`).
